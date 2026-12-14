@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Préparation Complète FPGA &amp; VHDL (TP 1 à TP 4 &amp; Examen) | USTHB — Dahane Ahmed Lamine</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        astro: {
+                            bg: '#070b19',
+                            surface: '#0f172a',
+                            card: '#111b33',
+                            cyan: '#38bdf8',
+                            violet: '#8b5cf6',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e'
+                        }
+                    },
+                    boxShadow: {
+                        'glow-cyan': '0 0 28px -6px rgba(56, 189, 248, 0.35)',
+                        'glow-violet': '0 0 28px -6px rgba(139, 92, 246, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070b19;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* Subtle Astronomical Constellation Grid */
+        .astro-grid {
+            background-size: 36px 36px;
+            background-image:
+                radial-gradient(circle at 1px 1px, rgba(56, 189, 248, 0.12) 1px, transparent 0),
+                linear-gradient(to right, rgba(139, 92, 246, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+        }
+
+        .glass-panel-violet {
+            background: rgba(17, 21, 46, 0.80);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+        }
+
+        .text-gradient-astro {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Overline bar for Boolean equations */
+        .bar {
+            text-decoration: overline;
+            text-decoration-thickness: 1.5px;
+            display: inline-block;
+            padding-top: 1px;
+        }
+
+        /* VHDL Syntax Highlighting */
+        .vhdl-kw { color: #c084fc; font-weight: 600; }
+        .vhdl-type { color: #38bdf8; font-weight: 500; }
+        .vhdl-str { color: #34d399; font-weight: 600; }
+        .vhdl-com { color: #64748b; font-style: italic; }
+        .vhdl-op { color: #60a5fa; font-weight: 600; }
+        .vhdl-ent { color: #fbbf24; font-weight: 600; }
+
+        /* 7-Segment LED Glow */
+        .seg-on {
+            fill: #f43f5e;
+            filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.85));
+            transition: all 0.18s ease;
+        }
+        .seg-off {
+            fill: #1e293b;
+            opacity: 0.45;
+            transition: all 0.18s ease;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #070b19; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; border: 1px solid rgba(56, 189, 248, 0.25); }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+    </style>
+</head>
+<body class="astro-grid min-h-screen relative selection:bg-sky-500 selection:text-slate-950">
+
+    <!-- Ambient Deep Space Glows -->
+    <div class="fixed top-[-12%] left-[-8%] w-[480px] h-[480px] rounded-full bg-sky-500/10 blur-[140px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-12%] right-[-8%] w-[520px] h-[520px] rounded-full bg-violet-600/12 blur-[150px] pointer-events-none z-0"></div>
+
+    <!-- Sticky Academic Header & Progress Bar -->
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#070b19]/90 border-b border-sky-500/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <!-- Title & Author -->
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-violet-600 p-[1.5px] shadow-glow-cyan shrink-0">
+                        <div class="w-full h-full bg-[#070b19] rounded-[10px] flex items-center justify-center">
+                            <i class="ph-duotone ph-circuitry text-2xl text-sky-400"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-mono font-semibold uppercase tracking-wider text-sky-400">USTHB • Département d'Automatique</span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                                FPGA &amp; Programmation VHDL
+                            </span>
+                        </div>
+                        <h1 class="text-sm sm:text-base font-bold text-white tracking-tight">
+                            Préparation Complète : Cours, TP 1 à TP 4 &amp; Examen — <span class="text-sky-300">Réalisé par Dahane Ahmed Lamine</span>
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Revision Progress Indicator -->
+                <div class="flex items-center gap-3 bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2 self-start lg:self-auto">
+                    <div class="text-right">
+                        <div class="text-[11px] font-mono text-slate-400">Progression de révision</div>
+                        <div class="text-xs font-bold text-white"><span id="progress-count">1</span> / 5 Modules explorés</div>
+                    </div>
+                    <div class="w-28 h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-violet-500 transition-all duration-300" style="width: 20%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation Bar -->
+            <nav class="mt-3 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" role="tablist">
+                <button onclick="switchMainTab(1)" id="tab-btn-1" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-gradient-to-r from-sky-500/20 to-violet-500/20 text-white border border-sky-400/50 shadow-glow-cyan">
+                    <i class="ph-bold ph-cpu text-sky-400"></i>
+                    <span>1. TP 1 : Xilinx ISE &amp; Nexys 2</span>
+                </button>
+                <button onclick="switchMainTab(2)" id="tab-btn-2" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-2 bg-slate-900/80 text-slate-400 border border-slate-800 hover:text-white hover:border-slate-700">
+                    <i class="ph-bold ph-git-fork text-violet-400"></i>
+                    <span>2. TP 2 : Combinatoire (Add, MUX, DEMUX)</span>
+                </button>
+                <button onclick="switchMainTab(3)" id="tab-btn-3" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-2 bg-slate-900/80 text-slate-400 border border-slate-800 hover:text-white hover:border-slate-700">
+                    <i class="ph-bold ph-number-square-seven text-sky-400"></i>
+                    <span>3. TP 3 : 7-Segments &amp; UAL 4-bits</span>
+                </button>
+                <button onclick="switchMainTab(4)" id="tab-btn-4" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-2 bg-slate-900/80 text-slate-400 border border-slate-800 hover:text-white hover:border-slate-700">
+                    <i class="ph-bold ph-clock-clockwise text-violet-400"></i>
+                    <span>4. TP 4 : Séquentiel, Bascules &amp; Registre</span>
+                </button>
+                <button onclick="switchMainTab(5)" id="tab-btn-5" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-2 bg-slate-900/80 text-slate-400 border border-slate-800 hover:text-white hover:border-slate-700">
+                    <i class="ph-bold ph-exam text-emerald-400"></i>
+                    <span>5. Cours, Architectures FPGA &amp; Examen</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+        <!-- =========================================================================
+             ONGLET 1 : TP 1 — XILINX ISE & CARTE DIGILENT NEXYS 2
+        ========================================================================== -->
+        <section id="tab-panel-1" class="tab-panel space-y-8">
+            <!-- Hero Banner TP 1 -->
+            <div class="glass-panel rounded-2xl p-6 sm:p-8 shadow-glow-cyan">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-3 max-w-3xl">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                            <i class="ph-fill ph-rocket-launch"></i> Travaux Pratiques N°1 • Getting Started
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                            Prise en main de <span class="text-gradient-astro">Xilinx ISE</span> &amp; Carte <span class="text-sky-400">Digilent Nexys 2</span>
+                        </h2>
+                        <p class="text-sm text-slate-300 leading-relaxed">
+                            Maîtrisez l'ensemble du flot de conception matériel : configuration du FPGA cible (<code class="font-mono text-sky-300">Spartan-3E XC3S500E</code>), écriture du module VHDL (<code class="font-mono text-violet-300">and_gate.vhd</code>), simulation sous <code class="font-mono text-sky-300">ISim</code>, assignation des broches physiques (<code class="font-mono text-emerald-300">.ucf</code>) et génération du fichier de configuration <code class="font-mono text-amber-300">.bit</code> pour <code class="font-mono text-sky-300">Digilent Adept</code>.
+                        </p>
+                    </div>
+
+                    <!-- Device Properties Card -->
+                    <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-4 font-mono text-xs space-y-2 shrink-0 lg:w-80">
+                        <div class="text-sky-400 font-bold border-b border-slate-800 pb-1.5 flex items-center justify-between">
+                            <span>New Project Wizard</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20">Nexys 2</span>
+                        </div>
+                        <div class="flex justify-between"><span class="text-slate-400">Family :</span><span class="text-white font-semibold">Spartan3E</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Device :</span><span class="text-amber-300 font-semibold">XC3S500E</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Package :</span><span class="text-sky-300 font-semibold">FG320</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Speed :</span><span class="text-violet-300 font-semibold">-4</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">Synthesis / Sim :</span><span class="text-emerald-400 font-semibold">XST / ISim</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Nexys 2 Board Simulator + Flow Visualizer -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Interactive Nexys 2 Hardware Test -->
+                <div class="lg:col-span-6 glass-panel rounded-2xl p-6 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                            <i class="ph-duotone ph-Circuitry text-sky-400 text-xl"></i>
+                            Simulateur Carte Nexys 2 : Porte AND (<code class="font-mono text-sky-300 text-sm">y &lt;= a and b</code>)
+                        </h3>
+                        <span class="text-xs font-mono px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            FPGA Programmé
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-slate-400">
+                        Actionnez les interrupteurs physiques <strong>SW0 (G18)</strong> et <strong>SW1 (H18)</strong> pour observer l'état de la diode <strong>LD0 (J14)</strong> sur la carte Spartan-3E :
+                    </p>
+
+                    <!-- Board Visual Representation -->
+                    <div class="bg-[#081226] border-2 border-slate-700/90 rounded-2xl p-5 space-y-6 relative overflow-hidden">
+                        <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                            <span>DIGILENT NEXYS 2 • SPARTAN-3E XC3S500E-4FG320</span>
+                            <span class="text-sky-400">3.3V I/O</span>
+                        </div>
+
+                        <!-- LEDs Row (LD7 down to LD0) -->
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-mono text-slate-400">LEDs (Sortie LD0 connectée à <code class="text-sky-300">y</code> sur broche <code class="text-amber-300">J14</code>)</div>
+                            <div class="grid grid-cols-8 gap-2 bg-slate-950/90 p-3 rounded-xl border border-slate-800 text-center font-mono text-[10px]">
+                                <div class="space-y-1 opacity-40"><div class="w-4 h-4 mx-auto rounded-full bg-slate-800 border border-slate-700"></div><span>LD7</span><div class="text-slate-500">R4</div></div>
+                                <div class="space-y-1 opacity-40"><div class="w-4 h-4 mx-auto rounded-full bg-slate-800 border border-slate-700"></div><span>LD6</span><div class="text-slate-500">F4</div></div>
+                                <div class="space-y-1 opacity-40"><div class="w-4 h-4 mx-auto rounded-full bg-slate-800 border border-slate-700"></div><span>LD5</span><div class="text-slate-500">P15</div></div>
+                                <div class="space-y-1 opacity-40"><div class="w-4 h-4 mx-auto rounded-full bg-slate-800 border border-slate-700"></div><span>LD4</span><div class="text-slate-500">E17</div></div>
+                                <div class="space-y-1 opacity-40"><div class="w-4 h-4 mx-auto rounded-full bg-slate-800 border border-slate-700"></div><span>LD3</span><div class="text-slate-500">K14</div></div>
+                                <div class="space-y-1 opacity-40"><div class="w-4 h-4 mx-auto rounded-full bg-slate-800 border border-slate-700"></div><span>LD2</span><div class="text-slate-500">K15</div></div>
+                                <div class="space-y-1 opacity-40"><div class="w-4 h-4 mx-auto rounded-full bg-slate-800 border border-slate-700"></div><span>LD1</span><div class="text-slate-500">J15</div></div>
+                                <div class="space-y-1">
+                                    <div id="tp1-ld0" class="w-5 h-5 mx-auto rounded-full bg-slate-800 border-2 border-emerald-500/40 transition-all duration-200"></div>
+                                    <span class="text-emerald-300 font-bold">LD0</span>
+                                    <div class="text-amber-300 font-bold">J14</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Switches Row -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <button onclick="toggleTp1Switch('a')" id="tp1-sw0-btn" class="p-4 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 transition flex items-center justify-between">
+                                <div class="text-left font-mono">
+                                    <div class="text-xs text-slate-400">SW0 • Broche <span class="text-amber-300">G18</span></div>
+                                    <div class="text-sm font-bold text-white">Entrée a</div>
+                                </div>
+                                <span id="tp1-sw0-val" class="px-3 py-1.5 rounded-lg font-mono text-sm font-bold bg-slate-800 text-slate-300 border border-slate-600">'0' (BAS)</span>
+                            </button>
+
+                            <button onclick="toggleTp1Switch('b')" id="tp1-sw1-btn" class="p-4 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 transition flex items-center justify-between">
+                                <div class="text-left font-mono">
+                                    <div class="text-xs text-slate-400">SW1 • Broche <span class="text-amber-300">H18</span></div>
+                                    <div class="text-sm font-bold text-white">Entrée b</div>
+                                </div>
+                                <span id="tp1-sw1-val" class="px-3 py-1.5 rounded-lg font-mono text-sm font-bold bg-slate-800 text-slate-300 border border-slate-600">'0' (BAS)</span>
+                            </button>
+                        </div>
+
+                        <div id="tp1-status" class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 font-mono text-xs text-center text-slate-300">
+                            Équation évaluée : y = '0' AND '0' = <span class="text-slate-400 font-bold">'0' (LD0 éteinte)</span>
+                        </div>
+                    </div>
+
+                    <!-- 5-Step Flow Pipeline -->
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-wider text-violet-300">Flot de conception Xilinx ISE &rarr; Digilent Adept</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-center font-mono text-[11px]">
+                            <div class="p-2.5 rounded-xl bg-slate-900 border border-sky-500/30">
+                                <div class="text-sky-400 font-bold">1. Code</div>
+                                <div class="text-slate-400 text-[10px]">.vhd + .ucf</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900 border border-sky-500/30">
+                                <div class="text-sky-400 font-bold">2. XST</div>
+                                <div class="text-slate-400 text-[10px]">Synthesize</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900 border border-violet-500/30">
+                                <div class="text-violet-300 font-bold">3. Implement</div>
+                                <div class="text-slate-400 text-[10px]">Translate/Map/PAR</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900 border border-amber-500/30">
+                                <div class="text-amber-300 font-bold">4. Bitstream</div>
+                                <div class="text-slate-400 text-[10px]">Fichier .bit</div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-900 border border-emerald-500/30">
+                                <div class="text-emerald-400 font-bold">5. Adept</div>
+                                <div class="text-slate-400 text-[10px]">Program FPGA</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Complete VHDL + UCF Code -->
+                <div class="lg:col-span-6 space-y-5">
+                    <!-- and_gate.vhd -->
+                    <div class="glass-panel rounded-2xl overflow-hidden border border-sky-500/30">
+                        <div class="bg-slate-900/95 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                            <span class="font-mono text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+                                <i class="ph-fill ph-file-code text-sky-400"></i> and_gate.vhd
+                            </span>
+                            <button onclick="copyCodeBlock('code-tp1-vhd')" class="px-3 py-1 rounded-lg font-mono text-xs bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 flex items-center gap-1.5 transition">
+                                <i class="ph-bold ph-copy"></i> Copier
+                            </button>
+                        </div>
+                        <pre id="code-tp1-vhd" class="p-4 bg-[#060a16] font-mono text-xs leading-relaxed overflow-x-auto text-slate-200"><span class="vhdl-com">-- TP 1 : Porte logique AND à 2 entrées sur carte Digilent Nexys 2</span>
+<span class="vhdl-kw">library</span> IEEE;
+<span class="vhdl-kw">use</span> IEEE.STD_LOGIC_1164.<span class="vhdl-kw">ALL</span>;
+
+<span class="vhdl-kw">entity</span> <span class="vhdl-ent">and_gate</span> <span class="vhdl-kw">is</span>
+    <span class="vhdl-kw">Port</span> (
+        a : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC</span>;  <span class="vhdl-com">-- Interrupteur SW0 (G18)</span>
+        b : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC</span>;  <span class="vhdl-com">-- Interrupteur SW1 (H18)</span>
+        y : <span class="vhdl-kw">out</span> <span class="vhdl-type">STD_LOGIC</span>   <span class="vhdl-com">-- LED LD0 (J14)</span>
+    );
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">and_gate</span>;
+
+<span class="vhdl-kw">architecture</span> <span class="vhdl-ent">Behavioral</span> <span class="vhdl-kw">of</span> <span class="vhdl-ent">and_gate</span> <span class="vhdl-kw">is</span>
+<span class="vhdl-kw">begin</span>
+    <span class="vhdl-com">-- Affectation concurrente (flux de données)</span>
+    y <span class="vhdl-op">&lt;=</span> a <span class="vhdl-op">and</span> b;
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">Behavioral</span>;</pre>
+                    </div>
+
+                    <!-- and_gate.ucf -->
+                    <div class="glass-panel-violet rounded-2xl overflow-hidden border border-violet-500/30">
+                        <div class="bg-slate-900/95 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                            <span class="font-mono text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+                                <i class="ph-fill ph-sliders text-violet-400"></i> and_gate.ucf (Assign Package Pins)
+                            </span>
+                            <button onclick="copyCodeBlock('code-tp1-ucf')" class="px-3 py-1 rounded-lg font-mono text-xs bg-violet-500/20 hover:bg-violet-500/30 text-violet-300 border border-violet-500/40 flex items-center gap-1.5 transition">
+                                <i class="ph-bold ph-copy"></i> Copier
+                            </button>
+                        </div>
+                        <pre id="code-tp1-ucf" class="p-4 bg-[#060a16] font-mono text-xs leading-relaxed overflow-x-auto text-slate-200"><span class="vhdl-com"># Contraintes physiques de broches pour Digilent Nexys 2 (XC3S500E-FG320)</span>
+<span class="vhdl-kw">NET</span> <span class="vhdl-str">"a"</span> <span class="vhdl-type">LOC</span> = <span class="vhdl-str">"G18"</span>;  <span class="vhdl-com"># Slide Switch SW0</span>
+<span class="vhdl-kw">NET</span> <span class="vhdl-str">"b"</span> <span class="vhdl-type">LOC</span> = <span class="vhdl-str">"H18"</span>;  <span class="vhdl-com"># Slide Switch SW1</span>
+<span class="vhdl-kw">NET</span> <span class="vhdl-str">"y"</span> <span class="vhdl-type">LOC</span> = <span class="vhdl-str">"J14"</span>;  <span class="vhdl-com"># LED LD0</span></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complete Interactive Pinout Reference Table for Digilent Nexys 2 -->
+            <div class="glass-panel rounded-2xl p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                    <div>
+                        <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                            <i class="ph-duotone ph-table text-sky-400 text-xl"></i>
+                            Tableau Complet du Brochage (Pinout UCF) — Carte Digilent Nexys 2
+                        </h3>
+                        <p class="text-xs text-slate-400">Référence officielle issue du manuel de TP (périphériques connectés au Spartan-3E FG320)</p>
+                    </div>
+                    <input type="text" id="pinout-search" onkeyup="filterPinoutTable()" placeholder="Filtrer (ex: SW0, J14, AN0, BTN...)" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 sm:w-64">
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-800">
+                    <table id="pinout-table" class="w-full text-left text-xs font-mono">
+                        <thead class="bg-slate-900 text-slate-400 uppercase border-b border-slate-800">
+                            <tr>
+                                <th class="py-3 px-4">Catégorie</th>
+                                <th class="py-3 px-4">Périphérique</th>
+                                <th class="py-3 px-4 text-sky-400">Broche FPGA (LOC)</th>
+                                <th class="py-3 px-4">Rôle / Notes matérielles</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/80 bg-slate-950/60">
+                            <tr><td class="py-2.5 px-4 text-sky-300">Interrupteurs</td><td class="py-2.5 px-4 font-bold text-white">SW0 / SW1 / SW2 / SW3</td><td class="py-2.5 px-4 text-amber-300">G18, H18, K18, K17</td><td class="py-2.5 px-4 text-slate-400 font-sans">Entrées logiques ('0' en bas, '1' en haut vers 3.3V)</td></tr>
+                            <tr><td class="py-2.5 px-4 text-sky-300">Interrupteurs</td><td class="py-2.5 px-4 font-bold text-white">SW4 / SW5 / SW6 / SW7</td><td class="py-2.5 px-4 text-amber-300">L14, L13, N17, R17</td><td class="py-2.5 px-4 text-slate-400 font-sans">4 bits de poids fort du bus d'interrupteurs 8 bits</td></tr>
+                            <tr><td class="py-2.5 px-4 text-violet-300">Boutons-poussoirs</td><td class="py-2.5 px-4 font-bold text-white">BTN0 / BTN1 / BTN2 / BTN3</td><td class="py-2.5 px-4 text-amber-300">B18, D18, E18, H13</td><td class="py-2.5 px-4 text-slate-400 font-sans">Actifs à l'état haut ('1' lors de l'appui, résistance pull-down)</td></tr>
+                            <tr><td class="py-2.5 px-4 text-emerald-300">LEDs</td><td class="py-2.5 px-4 font-bold text-white">LD0 / LD1 / LD2 / LD3</td><td class="py-2.5 px-4 text-amber-300">J14, J15, K15, K14</td><td class="py-2.5 px-4 text-slate-400 font-sans">Actives à l'état haut ('1' = allumée)</td></tr>
+                            <tr><td class="py-2.5 px-4 text-emerald-300">LEDs</td><td class="py-2.5 px-4 font-bold text-white">LD4 / LD5 / LD6 / LD7</td><td class="py-2.5 px-4 text-amber-300">E17, P15, F4, R4</td><td class="py-2.5 px-4 text-slate-400 font-sans">Broches pour boîtier XC3S500E-FG320</td></tr>
+                            <tr><td class="py-2.5 px-4 text-rose-300">7-Segments (Anodes)</td><td class="py-2.5 px-4 font-bold text-white">AN0 / AN1 / AN2 / AN3</td><td class="py-2.5 px-4 text-amber-300">F17, H17, C18, F15</td><td class="py-2.5 px-4 text-slate-400 font-sans">Anode Commune : actif à l'état bas ('0' active le digit, AN0 = droite)</td></tr>
+                            <tr><td class="py-2.5 px-4 text-rose-300">7-Segments (Cathodes)</td><td class="py-2.5 px-4 font-bold text-white">CA, CB, CC, CD, CE, CF, CG, DP</td><td class="py-2.5 px-4 text-amber-300">L18, F18, D17, D16, G14, J17, H14, C17</td><td class="py-2.5 px-4 text-slate-400 font-sans">Actives à l'état bas ('0' allume le segment correspondant)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             ONGLET 2 : TP 2 — CIRCUITS COMBINATOIRES (ADDITIONNEUR, MUX, DEMUX)
+        ========================================================================== -->
+        <section id="tab-panel-2" class="tab-panel hidden space-y-8">
+            <div class="glass-panel rounded-2xl p-6 sm:p-8 shadow-glow-violet">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-violet-500/15 text-violet-300 border border-violet-500/30 mb-3">
+                    <i class="ph-fill ph-git-fork"></i> Travaux Pratiques N°2 • Logique Combinatoire
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                    Additionneur Complet 1-Bit, <span class="text-sky-400">MUX 2:1</span> &amp; <span class="text-violet-400">DEMUX 1:4</span>
+                </h2>
+                <p class="text-sm text-slate-300 mt-2 max-w-4xl">
+                    Comparaison des trois styles d'affectation concurrente en VHDL : <strong>affectation inconditionnelle</strong> (équations booléennes), <strong>affectation conditionnelle</strong> (<code class="font-mono text-sky-300">when ... else</code>) et <strong>affectation sélective</strong> (<code class="font-mono text-violet-300">with ... select</code>).
+                </p>
+            </div>
+
+            <!-- Interactive Combinational Lab (Switch between Adder, MUX 2:1, DEMUX 1:4) -->
+            <div class="glass-panel-violet rounded-2xl p-6 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                        <i class="ph-duotone ph-play-circle text-sky-400 text-xl"></i>
+                        Banc de Simulation Interactif — TP 2
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="selectTp2Sim('add')" id="tp2-sim-btn-add" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-500 text-slate-950 transition">Ex 1 : Additionneur Complet</button>
+                        <button onclick="selectTp2Sim('mux')" id="tp2-sim-btn-mux" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Ex 2 : MUX 2:1</button>
+                        <button onclick="selectTp2Sim('demux')" id="tp2-sim-btn-demux" class="px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Ex 3 : DEMUX 1:4</button>
+                    </div>
+                </div>
+
+                <!-- Sim 1: Full Adder -->
+                <div id="tp2-sim-add" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button onclick="toggleTp2Add('a')" class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 text-center font-mono">
+                                <div class="text-[11px] text-slate-400">Entrée A</div>
+                                <div id="tp2-add-a" class="text-lg font-bold text-sky-400 mt-1">'0'</div>
+                            </button>
+                            <button onclick="toggleTp2Add('b')" class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 text-center font-mono">
+                                <div class="text-[11px] text-slate-400">Entrée B</div>
+                                <div id="tp2-add-b" class="text-lg font-bold text-sky-400 mt-1">'0'</div>
+                            </button>
+                            <button onclick="toggleTp2Add('cin')" class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-violet-400 text-center font-mono">
+                                <div class="text-[11px] text-slate-400">Retenue Cin</div>
+                                <div id="tp2-add-cin" class="text-lg font-bold text-violet-400 mt-1">'0'</div>
+                            </button>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 font-mono text-xs space-y-2">
+                            <div class="text-slate-400">Équations Booléennes :</div>
+                            <div class="text-sky-300">S = A &oplus; B &oplus; Cin = <span id="tp2-add-s" class="font-bold text-emerald-400 text-sm">'0'</span></div>
+                            <div class="text-violet-300">Cout = (A &middot; B) + (Cin &middot; (A &oplus; B)) = <span id="tp2-add-cout" class="font-bold text-amber-400 text-sm">'0'</span></div>
+                            <div class="pt-1 border-t border-slate-800 text-slate-300">
+                                Somme arithmétique : <span id="tp2-add-sum-dec" class="font-bold text-white">0 + 0 + 0 = 0 (binaire "00")</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive 8-row Truth Table for Full Adder -->
+                    <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-slate-800">
+                        <table class="w-full text-center font-mono text-xs">
+                            <thead class="bg-slate-900 text-slate-400 border-b border-slate-800">
+                                <tr>
+                                    <th class="py-2">A</th><th class="py-2">B</th><th class="py-2">Cin</th>
+                                    <th class="py-2 text-emerald-400">Somme S</th><th class="py-2 text-amber-400">Retenue Cout</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tp2-add-tbody" class="divide-y divide-slate-800/70 bg-slate-950/60">
+                                <!-- Filled by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sim 2: MUX 2:1 -->
+                <div id="tp2-sim-mux" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                    <div class="space-y-2.5">
+                        <button onclick="toggleTp2Mux('e0')" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 flex justify-between font-mono text-xs">
+                            <span>Entrée E0 :</span><span id="tp2-mux-e0" class="font-bold text-sky-400">'0'</span>
+                        </button>
+                        <button onclick="toggleTp2Mux('e1')" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 flex justify-between font-mono text-xs">
+                            <span>Entrée E1 :</span><span id="tp2-mux-e1" class="font-bold text-sky-400">'1'</span>
+                        </button>
+                        <button onclick="toggleTp2Mux('c')" class="w-full p-3 rounded-xl bg-violet-950/40 border border-violet-500/40 hover:border-violet-400 flex justify-between font-mono text-xs">
+                            <span class="text-violet-300 font-bold">Sélecteur C :</span><span id="tp2-mux-c" class="font-bold text-amber-300">'0'</span>
+                        </button>
+                    </div>
+                    <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs space-y-2 text-center">
+                        <div class="text-slate-400">Équation : <span class="text-sky-300">S = <span class="bar">C</span>&middot;E0 + C&middot;E1</span></div>
+                        <div id="tp2-mux-explain" class="text-slate-300">C = '0' &rArr; S recopie E0</div>
+                    </div>
+                    <div class="p-6 rounded-xl bg-emerald-950/30 border border-emerald-500/40 text-center font-mono">
+                        <div class="text-xs text-emerald-300">Sortie S du MUX 2:1</div>
+                        <div id="tp2-mux-s" class="text-3xl font-extrabold text-white mt-1">'0'</div>
+                    </div>
+                </div>
+
+                <!-- Sim 3: DEMUX 1:4 -->
+                <div id="tp2-sim-demux" class="hidden grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div class="md:col-span-5 space-y-2.5">
+                        <button onclick="toggleTp2Demux('e')" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 flex justify-between font-mono text-xs">
+                            <span>Donnée d'entrée E :</span><span id="tp2-demux-e" class="font-bold text-emerald-400">'1'</span>
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="toggleTp2Demux('s1')" class="p-3 rounded-xl bg-violet-950/40 border border-violet-500/40 flex justify-between font-mono text-xs">
+                                <span class="text-violet-300">S1 (MSB) :</span><span id="tp2-demux-s1" class="font-bold text-amber-300">'0'</span>
+                            </button>
+                            <button onclick="toggleTp2Demux('s0')" class="p-3 rounded-xl bg-violet-950/40 border border-violet-500/40 flex justify-between font-mono text-xs">
+                                <span class="text-violet-300">S0 (LSB) :</span><span id="tp2-demux-s0" class="font-bold text-amber-300">'0'</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="md:col-span-7 grid grid-cols-4 gap-2 text-center font-mono">
+                        <div id="tp2-demux-card-0" class="p-3 rounded-xl bg-sky-500/20 border border-sky-400">
+                            <div class="text-[11px] text-slate-300">Sortie A ("00")</div>
+                            <div id="tp2-demux-out-0" class="text-xl font-bold text-white mt-1">'1'</div>
+                        </div>
+                        <div id="tp2-demux-card-1" class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                            <div class="text-[11px] text-slate-400">Sortie B ("01")</div>
+                            <div id="tp2-demux-out-1" class="text-xl font-bold text-slate-500 mt-1">'0'</div>
+                        </div>
+                        <div id="tp2-demux-card-2" class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                            <div class="text-[11px] text-slate-400">Sortie C ("10")</div>
+                            <div id="tp2-demux-out-2" class="text-xl font-bold text-slate-500 mt-1">'0'</div>
+                        </div>
+                        <div id="tp2-demux-card-3" class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                            <div class="text-[11px] text-slate-400">Sortie D ("11")</div>
+                            <div id="tp2-demux-out-3" class="text-xl font-bold text-slate-500 mt-1">'0'</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 VHDL Code Cards for TP 2 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Ex 1 Code -->
+                <div class="glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                        <span class="font-mono text-xs font-bold text-sky-400">Ex 1 : Additionneur Complet 1-bit</span>
+                        <button onclick="copyCodeBlock('code-tp2-ex1')" class="text-xs font-mono text-slate-300 hover:text-sky-400"><i class="ph-bold ph-copy"></i></button>
+                    </div>
+                    <pre id="code-tp2-ex1" class="p-4 bg-[#060a16] font-mono text-[11px] leading-relaxed overflow-x-auto text-slate-200 flex-1"><span class="vhdl-kw">library</span> IEEE;
+<span class="vhdl-kw">use</span> IEEE.STD_LOGIC_1164.<span class="vhdl-kw">ALL</span>;
+
+<span class="vhdl-kw">entity</span> <span class="vhdl-ent">full_adder</span> <span class="vhdl-kw">is</span>
+    <span class="vhdl-kw">Port</span> (
+        A, B, Cin : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC</span>;
+        S, Cout   : <span class="vhdl-kw">out</span> <span class="vhdl-type">STD_LOGIC</span>
+    );
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">full_adder</span>;
+
+<span class="vhdl-kw">architecture</span> <span class="vhdl-ent">Dataflow</span> <span class="vhdl-kw">of</span> <span class="vhdl-ent">full_adder</span> <span class="vhdl-kw">is</span>
+<span class="vhdl-kw">begin</span>
+    <span class="vhdl-com">-- Affectation inconditionnelle</span>
+    S    <span class="vhdl-op">&lt;=</span> A <span class="vhdl-op">xor</span> B <span class="vhdl-op">xor</span> Cin;
+    Cout <span class="vhdl-op">&lt;=</span> (A <span class="vhdl-op">and</span> B) <span class="vhdl-op">or</span> (Cin <span class="vhdl-op">and</span> (A <span class="vhdl-op">xor</span> B));
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">Dataflow</span>;</pre>
+                </div>
+
+                <!-- Ex 2 Code -->
+                <div class="glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                        <span class="font-mono text-xs font-bold text-violet-300">Ex 2 : MUX 2:1 (2 méthodes)</span>
+                        <button onclick="copyCodeBlock('code-tp2-ex2')" class="text-xs font-mono text-slate-300 hover:text-violet-300"><i class="ph-bold ph-copy"></i></button>
+                    </div>
+                    <pre id="code-tp2-ex2" class="p-4 bg-[#060a16] font-mono text-[11px] leading-relaxed overflow-x-auto text-slate-200 flex-1"><span class="vhdl-kw">library</span> IEEE;
+<span class="vhdl-kw">use</span> IEEE.STD_LOGIC_1164.<span class="vhdl-kw">ALL</span>;
+
+<span class="vhdl-kw">entity</span> <span class="vhdl-ent">mux2_1</span> <span class="vhdl-kw">is</span>
+    <span class="vhdl-kw">Port</span> (
+        E0, E1, C : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC</span>;
+        S         : <span class="vhdl-kw">out</span> <span class="vhdl-type">STD_LOGIC</span>
+    );
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">mux2_1</span>;
+
+<span class="vhdl-kw">architecture</span> <span class="vhdl-ent">Behavioral</span> <span class="vhdl-kw">of</span> <span class="vhdl-ent">mux2_1</span> <span class="vhdl-kw">is</span>
+<span class="vhdl-kw">begin</span>
+    <span class="vhdl-com">-- 1) Affectation inconditionnelle :</span>
+    <span class="vhdl-com">-- S &lt;= ((not C) and E0) or (C and E1);</span>
+
+    <span class="vhdl-com">-- 2) Affectation conditionnelle (when else) :</span>
+    S <span class="vhdl-op">&lt;=</span> E0 <span class="vhdl-kw">when</span> C = <span class="vhdl-str">'0'</span> <span class="vhdl-kw">else</span> E1;
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">Behavioral</span>;</pre>
+                </div>
+
+                <!-- Ex 3 Code -->
+                <div class="glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                        <span class="font-mono text-xs font-bold text-emerald-400">Ex 3 : DEMUX 1:4 (with select)</span>
+                        <button onclick="copyCodeBlock('code-tp2-ex3')" class="text-xs font-mono text-slate-300 hover:text-emerald-400"><i class="ph-bold ph-copy"></i></button>
+                    </div>
+                    <pre id="code-tp2-ex3" class="p-4 bg-[#060a16] font-mono text-[11px] leading-relaxed overflow-x-auto text-slate-200 flex-1"><span class="vhdl-kw">library</span> IEEE;
+<span class="vhdl-kw">use</span> IEEE.STD_LOGIC_1164.<span class="vhdl-kw">ALL</span>;
+
+<span class="vhdl-kw">entity</span> <span class="vhdl-ent">demux1_4</span> <span class="vhdl-kw">is</span>
+    <span class="vhdl-kw">Port</span> (
+        E, S0, S1  : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC</span>;
+        A, B, C, D : <span class="vhdl-kw">out</span> <span class="vhdl-type">STD_LOGIC</span>
+    );
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">demux1_4</span>;
+
+<span class="vhdl-kw">architecture</span> <span class="vhdl-ent">Behavioral</span> <span class="vhdl-kw">of</span> <span class="vhdl-ent">demux1_4</span> <span class="vhdl-kw">is</span>
+    <span class="vhdl-kw">signal</span> sel : <span class="vhdl-type">STD_LOGIC_VECTOR</span>(1 <span class="vhdl-kw">downto</span> 0);
+    <span class="vhdl-kw">signal</span> Y   : <span class="vhdl-type">STD_LOGIC_VECTOR</span>(3 <span class="vhdl-kw">downto</span> 0);
+<span class="vhdl-kw">begin</span>
+    sel <span class="vhdl-op">&lt;=</span> S1 <span class="vhdl-op">&amp;</span> S0;
+    <span class="vhdl-kw">with</span> sel <span class="vhdl-kw">select</span>
+        Y <span class="vhdl-op">&lt;=</span> (<span class="vhdl-str">"000"</span> <span class="vhdl-op">&amp;</span> E)       <span class="vhdl-kw">when</span> <span class="vhdl-str">"00"</span>,
+             (<span class="vhdl-str">"00"</span> <span class="vhdl-op">&amp;</span> E <span class="vhdl-op">&amp;</span> <span class="vhdl-str">'0'</span>) <span class="vhdl-kw">when</span> <span class="vhdl-str">"01"</span>,
+             (<span class="vhdl-str">'0'</span> <span class="vhdl-op">&amp;</span> E <span class="vhdl-op">&amp;</span> <span class="vhdl-str">"00"</span>) <span class="vhdl-kw">when</span> <span class="vhdl-str">"10"</span>,
+             (E <span class="vhdl-op">&amp;</span> <span class="vhdl-str">"000"</span>)      <span class="vhdl-kw">when</span> <span class="vhdl-kw">others</span>;
+    A <span class="vhdl-op">&lt;=</span> Y(0); B <span class="vhdl-op">&lt;=</span> Y(1); C <span class="vhdl-op">&lt;=</span> Y(2); D <span class="vhdl-op">&lt;=</span> Y(3);
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">Behavioral</span>;</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             ONGLET 3 : TP 3 — AFFICHEUR 7 SEGMENTS & UAL 4-BITS
+        ========================================================================== -->
+        <section id="tab-panel-3" class="tab-panel hidden space-y-8">
+            <div class="glass-panel rounded-2xl p-6 sm:p-8 shadow-glow-cyan">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-3">
+                    <i class="ph-fill ph-number-square-seven"></i> Travaux Pratiques N°3 • Transcodeur &amp; UAL
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                    Transcodeur <span class="text-sky-400">4-vers-7 Segments</span> (<code class="font-mono text-lg">with-select</code>) &amp; <span class="text-violet-400">UAL 4-Bits</span> (<code class="font-mono text-lg">case</code>)
+                </h2>
+                <p class="text-sm text-slate-300 mt-2 max-w-4xl">
+                    Sur la carte Nexys 2, l'afficheur 4 digits est câblé en <strong>Anode Commune</strong> : un segment s'allume lorsqu'on applique <code class="font-mono text-rose-400">'0'</code> sur sa cathode (<code class="font-mono">CA..CG</code>) et <code class="font-mono text-rose-400">'0'</code> sur l'anode du digit choisi (<code class="font-mono">AN0</code> pour le premier digit de droite).
+                </p>
+            </div>
+
+            <!-- EXERCICE 1 : 7-SEGMENT SIMULATOR + VHDL -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Interactive 4-Digit 7-Segment Display -->
+                <div class="lg:col-span-6 glass-panel rounded-2xl p-6 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h3 class="font-bold text-lg text-white">Ex 1 : Simulateur Afficheur 7-Segments Nexys 2</h3>
+                        <span id="tp3-7seg-mode-badge" class="px-2.5 py-1 rounded-lg font-mono text-xs bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                            SW0 = '0' (Mode Décimal 0–9)
+                        </span>
+                    </div>
+
+                    <!-- 4-Digit Display SVG -->
+                    <div class="bg-[#050811] border border-slate-800 rounded-2xl p-4 flex flex-col items-center space-y-3">
+                        <div class="w-full flex justify-between text-[11px] font-mono text-slate-400 px-4">
+                            <span>AN3='1' (Off)</span>
+                            <span>AN2='1' (Off)</span>
+                            <span>AN1='1' (Off)</span>
+                            <span class="text-emerald-400 font-bold">AN0='0' (Actif)</span>
+                        </div>
+
+                        <div class="grid grid-cols-4 gap-3 bg-slate-950 px-5 py-4 rounded-xl border border-slate-800">
+                            <!-- AN3..AN1 Inactive Digits -->
+                            <div class="opacity-25 flex items-center justify-center">
+                                <svg viewBox="0 0 60 100" class="w-12 h-20">
+                                    <polygon points="12,8 48,8 42,15 18,15" class="seg-off"/>
+                                    <polygon points="50,10 50,46 43,41 43,17" class="seg-off"/>
+                                    <polygon points="50,54 50,90 43,83 43,59" class="seg-off"/>
+                                    <polygon points="12,92 48,92 42,85 18,85" class="seg-off"/>
+                                    <polygon points="10,54 10,90 17,83 17,59" class="seg-off"/>
+                                    <polygon points="10,10 10,46 17,41 17,17" class="seg-off"/>
+                                    <polygon points="13,50 19,45 41,45 47,50 41,55 19,55" class="seg-off"/>
+                                </svg>
+                            </div>
+                            <div class="opacity-25 flex items-center justify-center">
+                                <svg viewBox="0 0 60 100" class="w-12 h-20">
+                                    <polygon points="12,8 48,8 42,15 18,15" class="seg-off"/>
+                                    <polygon points="50,10 50,46 43,41 43,17" class="seg-off"/>
+                                    <polygon points="50,54 50,90 43,83 43,59" class="seg-off"/>
+                                    <polygon points="12,92 48,92 42,85 18,85" class="seg-off"/>
+                                    <polygon points="10,54 10,90 17,83 17,59" class="seg-off"/>
+                                    <polygon points="10,10 10,46 17,41 17,17" class="seg-off"/>
+                                    <polygon points="13,50 19,45 41,45 47,50 41,55 19,55" class="seg-off"/>
+                                </svg>
+                            </div>
+                            <div class="opacity-25 flex items-center justify-center">
+                                <svg viewBox="0 0 60 100" class="w-12 h-20">
+                                    <polygon points="12,8 48,8 42,15 18,15" class="seg-off"/>
+                                    <polygon points="50,10 50,46 43,41 43,17" class="seg-off"/>
+                                    <polygon points="50,54 50,90 43,83 43,59" class="seg-off"/>
+                                    <polygon points="12,92 48,92 42,85 18,85" class="seg-off"/>
+                                    <polygon points="10,54 10,90 17,83 17,59" class="seg-off"/>
+                                    <polygon points="10,10 10,46 17,41 17,17" class="seg-off"/>
+                                    <polygon points="13,50 19,45 41,45 47,50 41,55 19,55" class="seg-off"/>
+                                </svg>
+                            </div>
+                            <!-- Active Rightmost Digit AN0 -->
+                            <div class="flex items-center justify-center p-1 rounded-lg border border-sky-500/40 bg-slate-900/60">
+                                <svg viewBox="0 0 60 100" class="w-14 h-24">
+                                    <polygon id="seg-a" points="12,8 48,8 42,15 18,15" class="seg-on"/>
+                                    <polygon id="seg-b" points="50,10 50,46 43,41 43,17" class="seg-on"/>
+                                    <polygon id="seg-c" points="50,54 50,90 43,83 43,59" class="seg-on"/>
+                                    <polygon id="seg-d" points="12,92 48,92 42,85 18,85" class="seg-on"/>
+                                    <polygon id="seg-e" points="10,54 10,90 17,83 17,59" class="seg-on"/>
+                                    <polygon id="seg-f" points="10,10 10,46 17,41 17,17" class="seg-on"/>
+                                    <polygon id="seg-g" points="13,50 19,45 41,45 47,50 41,55 19,55" class="seg-off"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="text-xs font-mono text-slate-300">
+                            Mot cathodes <code class="text-sky-300">SEG(6 downto 0) [CG..CA]</code> = <span id="tp3-7seg-bits" class="font-bold text-emerald-400">"1000000"</span> (Valeur : <span id="tp3-7seg-char" class="font-bold text-white">0</span>)
+                        </div>
+                    </div>
+
+                    <!-- Controls: Value Slider/Buttons + SW0 Mode + Reset Button -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between text-xs font-mono">
+                            <span class="text-slate-300">Valeur binaire d'entrée <code class="text-sky-300">D(3 downto 0)</code> :</span>
+                            <span id="tp3-7seg-bin" class="text-amber-300 font-bold">"0000" (0)</span>
+                        </div>
+                        <input type="range" id="tp3-7seg-slider" min="0" max="15" value="0" oninput="updateTp37Seg()" class="w-full accent-sky-400 cursor-pointer">
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="toggleTp3Sw0()" id="tp3-sw0-btn" class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 font-mono text-xs flex items-center justify-between">
+                                <span>SW0 (Base) :</span>
+                                <span id="tp3-sw0-label" class="font-bold text-sky-400">'0' (Décimal)</span>
+                            </button>
+                            <button onclick="resetTp37Seg()" class="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 hover:bg-rose-900/40 font-mono text-xs font-bold text-rose-300 flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-arrow-counter-clockwise"></i> BTN0 (Reset &rarr; 0)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VHDL Code Ex 1 (7-Segment) -->
+                <div class="lg:col-span-6 glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                        <span class="font-mono text-xs sm:text-sm font-bold text-white">Code VHDL — Transcodeur 7-Segments (Anode Commune)</span>
+                        <button onclick="copyCodeBlock('code-tp3-ex1')" class="px-3 py-1 rounded-lg font-mono text-xs bg-sky-500/20 text-sky-300 border border-sky-500/40"><i class="ph-bold ph-copy"></i> Copier</button>
+                    </div>
+                    <pre id="code-tp3-ex1" class="p-4 bg-[#060a16] font-mono text-[11px] leading-relaxed overflow-x-auto text-slate-200 flex-1"><span class="vhdl-kw">library</span> IEEE;
+<span class="vhdl-kw">use</span> IEEE.STD_LOGIC_1164.<span class="vhdl-kw">ALL</span>;
+
+<span class="vhdl-kw">entity</span> <span class="vhdl-ent">transcodeur_7seg</span> <span class="vhdl-kw">is</span>
+    <span class="vhdl-kw">Port</span> (
+        D   : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC_VECTOR</span>(3 <span class="vhdl-kw">downto</span> 0); <span class="vhdl-com">-- Chiffre 0..15</span>
+        SW0 : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC</span>;                    <span class="vhdl-com">-- '0'=Décimal, '1'=Hexa</span>
+        RST : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC</span>;                    <span class="vhdl-com">-- Bouton Reset</span>
+        AN  : <span class="vhdl-kw">out</span> <span class="vhdl-type">STD_LOGIC_VECTOR</span>(3 <span class="vhdl-kw">downto</span> 0); <span class="vhdl-com">-- Anodes AN3..AN0</span>
+        SEG : <span class="vhdl-kw">out</span> <span class="vhdl-type">STD_LOGIC_VECTOR</span>(6 <span class="vhdl-kw">downto</span> 0)  <span class="vhdl-com">-- Cathodes CG..CA</span>
+    );
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">transcodeur_7seg</span>;
+
+<span class="vhdl-kw">architecture</span> <span class="vhdl-ent">Behavioral</span> <span class="vhdl-kw">of</span> <span class="vhdl-ent">transcodeur_7seg</span> <span class="vhdl-kw">is</span>
+    <span class="vhdl-kw">signal</span> val_eff : <span class="vhdl-type">STD_LOGIC_VECTOR</span>(3 <span class="vhdl-kw">downto</span> 0);
+    <span class="vhdl-kw">signal</span> seg_hex : <span class="vhdl-type">STD_LOGIC_VECTOR</span>(6 <span class="vhdl-kw">downto</span> 0);
+<span class="vhdl-kw">begin</span>
+    <span class="vhdl-com">-- Sur Reset : affiche 0 ; sinon prend la donnée D</span>
+    val_eff <span class="vhdl-op">&lt;=</span> <span class="vhdl-str">"0000"</span> <span class="vhdl-kw">when</span> RST = <span class="vhdl-str">'1'</span> <span class="vhdl-kw">else</span> D;
+    <span class="vhdl-com">-- Active uniquement le 1er digit de droite (AN0='0')</span>
+    AN      <span class="vhdl-op">&lt;=</span> <span class="vhdl-str">"0000"</span> <span class="vhdl-kw">when</span> RST = <span class="vhdl-str">'1'</span> <span class="vhdl-kw">else</span> <span class="vhdl-str">"1110"</span>;
+
+    <span class="vhdl-com">-- Table Anode Commune (0 = allumé, 1 = éteint)</span>
+    <span class="vhdl-kw">with</span> val_eff <span class="vhdl-kw">select</span>
+        seg_hex <span class="vhdl-op">&lt;=</span> <span class="vhdl-str">"1000000"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"0000"</span>, <span class="vhdl-com">-- 0</span>
+                   <span class="vhdl-str">"1111001"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"0001"</span>, <span class="vhdl-com">-- 1</span>
+                   <span class="vhdl-str">"0100100"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"0010"</span>, <span class="vhdl-com">-- 2</span>
+                   <span class="vhdl-str">"0110000"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"0011"</span>, <span class="vhdl-com">-- 3</span>
+                   <span class="vhdl-str">"0011001"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"0100"</span>, <span class="vhdl-com">-- 4</span>
+                   <span class="vhdl-str">"0010010"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"0101"</span>, <span class="vhdl-com">-- 5</span>
+                   <span class="vhdl-str">"0000010"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"0110"</span>, <span class="vhdl-com">-- 6</span>
+                   <span class="vhdl-str">"1111000"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"0111"</span>, <span class="vhdl-com">-- 7</span>
+                   <span class="vhdl-str">"0000000"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"1000"</span>, <span class="vhdl-com">-- 8</span>
+                   <span class="vhdl-str">"0010000"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"1001"</span>, <span class="vhdl-com">-- 9</span>
+                   <span class="vhdl-str">"0001000"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"1010"</span>, <span class="vhdl-com">-- A</span>
+                   <span class="vhdl-str">"0000011"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"1011"</span>, <span class="vhdl-com">-- b</span>
+                   <span class="vhdl-str">"1000110"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"1100"</span>, <span class="vhdl-com">-- C</span>
+                   <span class="vhdl-str">"0100001"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"1101"</span>, <span class="vhdl-com">-- d</span>
+                   <span class="vhdl-str">"0000110"</span> <span class="vhdl-kw">when</span> <span class="vhdl-str">"1110"</span>, <span class="vhdl-com">-- E</span>
+                   <span class="vhdl-str">"0001110"</span> <span class="vhdl-kw">when</span> <span class="vhdl-kw">others</span>; <span class="vhdl-com">-- F</span>
+
+    <span class="vhdl-com">-- En mode décimal (SW0='0'), éteint si val_eff &gt; 9</span>
+    SEG <span class="vhdl-op">&lt;=</span> <span class="vhdl-str">"1111111"</span> <span class="vhdl-kw">when</span> (SW0 = <span class="vhdl-str">'0'</span> <span class="vhdl-op">and</span> val_eff &gt; <span class="vhdl-str">"1001"</span>) <span class="vhdl-kw">else</span> seg_hex;
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">Behavioral</span>;</pre>
+                </div>
+            </div>
+
+            <!-- EXERCICE 2 : UAL 4-BITS (ALU) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Interactive 4-Bit ALU Simulator -->
+                <div class="lg:col-span-6 glass-panel-violet rounded-2xl p-6 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h3 class="font-bold text-lg text-white">Ex 2 : Simulateur UAL 4-Bits (<code class="font-mono text-violet-300 text-sm">case OP is</code>)</h3>
+                        <span class="text-xs font-mono text-violet-300">IEEE.NUMERIC_STD</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 font-mono text-xs">
+                        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+                            <div class="flex justify-between"><span>Opérande A :</span><span id="alu-a-disp" class="text-sky-400 font-bold">"0101" (5)</span></div>
+                            <input type="range" id="alu-a-slider" min="0" max="15" value="5" oninput="updateAluSim()" class="w-full accent-sky-400">
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
+                            <div class="flex justify-between"><span>Opérande B :</span><span id="alu-b-disp" class="text-violet-400 font-bold">"0011" (3)</span></div>
+                            <input type="range" id="alu-b-slider" min="0" max="15" value="3" oninput="updateAluSim()" class="w-full accent-violet-400">
+                        </div>
+                    </div>
+
+                    <!-- 8 Opcode Buttons -->
+                    <div class="space-y-2">
+                        <div class="text-xs font-mono text-slate-400">Sélectionnez le code opération <code class="text-amber-300">OP(2 downto 0)</code> :</div>
+                        <div class="grid grid-cols-4 gap-2 font-mono text-xs" id="alu-op-grid">
+                            <button onclick="setAluOp('000')" data-op="000" class="alu-op-btn p-2.5 rounded-xl bg-violet-600 text-white font-bold border border-violet-400">"000"<br><span class="text-[10px]">A + B</span></button>
+                            <button onclick="setAluOp('001')" data-op="001" class="alu-op-btn p-2.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700">"001"<br><span class="text-[10px]">A - B</span></button>
+                            <button onclick="setAluOp('010')" data-op="010" class="alu-op-btn p-2.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700">"010"<br><span class="text-[10px]">A + 1</span></button>
+                            <button onclick="setAluOp('011')" data-op="011" class="alu-op-btn p-2.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700">"011"<br><span class="text-[10px]">A - 1</span></button>
+                            <button onclick="setAluOp('100')" data-op="100" class="alu-op-btn p-2.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700">"100"<br><span class="text-[10px]">A AND B</span></button>
+                            <button onclick="setAluOp('101')" data-op="101" class="alu-op-btn p-2.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700">"101"<br><span class="text-[10px]">A OR B</span></button>
+                            <button onclick="setAluOp('110')" data-op="110" class="alu-op-btn p-2.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700">"110"<br><span class="text-[10px]">NOT A</span></button>
+                            <button onclick="setAluOp('111')" data-op="111" class="alu-op-btn p-2.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700">"111"<br><span class="text-[10px]">A XOR B</span></button>
+                        </div>
+                    </div>
+
+                    <!-- ALU Output Box -->
+                    <div class="p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/40 font-mono flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-emerald-300">Sortie UAL <code class="text-white">R(3 downto 0)</code></div>
+                            <div id="alu-op-desc" class="text-xs text-slate-300 mt-0.5">Opération : A + B (Addition arithmétique)</div>
+                        </div>
+                        <div class="text-right">
+                            <div id="alu-res-bin" class="text-2xl font-extrabold text-white">"1000"</div>
+                            <div id="alu-res-dec" class="text-xs text-emerald-400">Décimal (mod 16) : 8</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VHDL Code Ex 2 (UAL 4-bits) -->
+                <div class="lg:col-span-6 glass-panel-violet rounded-2xl overflow-hidden flex flex-col">
+                    <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                        <span class="font-mono text-xs sm:text-sm font-bold text-white">Code VHDL — UAL 4-Bits avec Instruction CASE</span>
+                        <button onclick="copyCodeBlock('code-tp3-ex2')" class="px-3 py-1 rounded-lg font-mono text-xs bg-violet-500/20 text-violet-300 border border-violet-500/40"><i class="ph-bold ph-copy"></i> Copier</button>
+                    </div>
+                    <pre id="code-tp3-ex2" class="p-4 bg-[#060a16] font-mono text-[11px] leading-relaxed overflow-x-auto text-slate-200 flex-1"><span class="vhdl-kw">library</span> IEEE;
+<span class="vhdl-kw">use</span> IEEE.STD_LOGIC_1164.<span class="vhdl-kw">ALL</span>;
+<span class="vhdl-kw">use</span> IEEE.NUMERIC_STD.<span class="vhdl-kw">ALL</span>; <span class="vhdl-com">-- Nécessaire pour +, - sur vecteurs</span>
+
+<span class="vhdl-kw">entity</span> <span class="vhdl-ent">ual_4bits</span> <span class="vhdl-kw">is</span>
+    <span class="vhdl-kw">Port</span> (
+        A, B : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC_VECTOR</span>(3 <span class="vhdl-kw">downto</span> 0);
+        OP   : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC_VECTOR</span>(2 <span class="vhdl-kw">downto</span> 0);
+        R    : <span class="vhdl-kw">out</span> <span class="vhdl-type">STD_LOGIC_VECTOR</span>(3 <span class="vhdl-kw">downto</span> 0)
+    );
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">ual_4bits</span>;
+
+<span class="vhdl-kw">architecture</span> <span class="vhdl-ent">Behavioral</span> <span class="vhdl-kw">of</span> <span class="vhdl-ent">ual_4bits</span> <span class="vhdl-kw">is</span>
+<span class="vhdl-kw">begin</span>
+    <span class="vhdl-kw">process</span>(A, B, OP)
+    <span class="vhdl-kw">begin</span>
+        <span class="vhdl-kw">case</span> OP <span class="vhdl-kw">is</span>
+            <span class="vhdl-kw">when</span> <span class="vhdl-str">"000"</span> <span class="vhdl-op">=&gt;</span> R <span class="vhdl-op">&lt;=</span> <span class="vhdl-type">std_logic_vector</span>(<span class="vhdl-type">unsigned</span>(A) + <span class="vhdl-type">unsigned</span>(B));
+            <span class="vhdl-kw">when</span> <span class="vhdl-str">"001"</span> <span class="vhdl-op">=&gt;</span> R <span class="vhdl-op">&lt;=</span> <span class="vhdl-type">std_logic_vector</span>(<span class="vhdl-type">unsigned</span>(A) - <span class="vhdl-type">unsigned</span>(B));
+            <span class="vhdl-kw">when</span> <span class="vhdl-str">"010"</span> <span class="vhdl-op">=&gt;</span> R <span class="vhdl-op">&lt;=</span> <span class="vhdl-type">std_logic_vector</span>(<span class="vhdl-type">unsigned</span>(A) + 1);
+            <span class="vhdl-kw">when</span> <span class="vhdl-str">"011"</span> <span class="vhdl-op">=&gt;</span> R <span class="vhdl-op">&lt;=</span> <span class="vhdl-type">std_logic_vector</span>(<span class="vhdl-type">unsigned</span>(A) - 1);
+            <span class="vhdl-kw">when</span> <span class="vhdl-str">"100"</span> <span class="vhdl-op">=&gt;</span> R <span class="vhdl-op">&lt;=</span> A <span class="vhdl-op">and</span> B;
+            <span class="vhdl-kw">when</span> <span class="vhdl-str">"101"</span> <span class="vhdl-op">=&gt;</span> R <span class="vhdl-op">&lt;=</span> A <span class="vhdl-op">or</span> B;
+            <span class="vhdl-kw">when</span> <span class="vhdl-str">"110"</span> <span class="vhdl-op">=&gt;</span> R <span class="vhdl-op">&lt;=</span> <span class="vhdl-op">not</span> A;
+            <span class="vhdl-kw">when</span> <span class="vhdl-str">"111"</span> <span class="vhdl-op">=&gt;</span> R <span class="vhdl-op">&lt;=</span> A <span class="vhdl-op">xor</span> B;
+            <span class="vhdl-kw">when</span> <span class="vhdl-kw">others</span> <span class="vhdl-op">=&gt;</span> R <span class="vhdl-op">&lt;=</span> (<span class="vhdl-kw">others</span> <span class="vhdl-op">=&gt;</span> <span class="vhdl-str">'0'</span>);
+        <span class="vhdl-kw">end</span> <span class="vhdl-kw">case</span>;
+    <span class="vhdl-kw">end</span> <span class="vhdl-kw">process</span>;
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">Behavioral</span>;</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             ONGLET 4 : TP 4 — LOGIQUE SÉQUENTIELLE, BASCULES D & REGISTRE 8 BITS
+        ========================================================================== -->
+        <section id="tab-panel-4" class="tab-panel hidden space-y-8">
+            <div class="glass-panel rounded-2xl p-6 sm:p-8 shadow-glow-violet">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-violet-500/15 text-violet-300 border border-violet-500/30 mb-3">
+                    <i class="ph-fill ph-clock-clockwise"></i> Travaux Pratiques N°4 • Logique Séquentielle Synchrone
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                    Bascule D Simple, Bascule D avec <span class="text-rose-400">RESET</span>/<span class="text-emerald-400">SET</span> &amp; <span class="text-sky-400">Registre 8 Bits</span>
+                </h2>
+                <p class="text-sm text-slate-300 mt-2 max-w-4xl">
+                    En logique séquentielle, la mémorisation d'état s'appuie sur la détection de front d'horloge (<code class="font-mono text-sky-300">rising_edge(CLK)</code>) à l'intérieur d'un <code class="font-mono text-violet-300">process</code>.
+                </p>
+            </div>
+
+            <!-- Interactive D Flip-Flop with SET/RESET Simulator -->
+            <div class="glass-panel rounded-2xl p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                        <i class="ph-duotone ph-lightning text-amber-400 text-xl"></i>
+                        Simulateur Interactif — Bascule D avec SET et RESET Asynchrones (Ex 2)
+                    </h3>
+                    <span class="text-xs font-mono text-slate-400">Priorité : RESET &gt; SET &gt; Front Montant CLK (&uarr;)</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div class="md:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+                        <button onclick="toggleTp4Signal('reset')" id="tp4-btn-reset" class="p-3.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-rose-400 text-center transition">
+                            <div class="text-rose-300 font-bold">RESET (Async)</div>
+                            <div id="tp4-val-reset" class="text-xl font-extrabold text-slate-300 mt-1">'0'</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">Priorité 1</div>
+                        </button>
+                        <button onclick="toggleTp4Signal('set')" id="tp4-btn-set" class="p-3.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-emerald-400 text-center transition">
+                            <div class="text-emerald-300 font-bold">SET (Async)</div>
+                            <div id="tp4-val-set" class="text-xl font-extrabold text-slate-300 mt-1">'0'</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">Priorité 2</div>
+                        </button>
+                        <button onclick="toggleTp4Signal('d')" id="tp4-btn-d" class="p-3.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 text-center transition">
+                            <div class="text-sky-300 font-bold">Donnée D</div>
+                            <div id="tp4-val-d" class="text-xl font-extrabold text-sky-400 mt-1">'1'</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">Entrée synchrone</div>
+                        </button>
+                        <button onclick="pulseTp4Clock()" class="p-3.5 rounded-xl bg-gradient-to-br from-sky-500/25 to-violet-500/25 border border-sky-400 hover:scale-[1.02] text-center transition shadow-glow-cyan">
+                            <div class="text-amber-300 font-bold">CLK (&uarr;)</div>
+                            <div class="text-lg font-extrabold text-white mt-1">Front &uarr;</div>
+                            <div class="text-[10px] text-sky-300 mt-0.5">Cliquer pour échantillonner</div>
+                        </button>
+                    </div>
+
+                    <div class="md:col-span-5 p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                        <div class="space-y-1">
+                            <div class="text-xs font-mono text-slate-400">Sortie mémorisée <code class="text-white">S</code> :</div>
+                            <div id="tp4-status-msg" class="text-xs text-slate-300">État initial mémorisé. Cliquez sur Front &uarr; pour charger D.</div>
+                        </div>
+                        <div id="tp4-s-box" class="w-16 h-16 rounded-2xl bg-slate-900 border-2 border-slate-700 flex items-center justify-center font-mono text-3xl font-extrabold text-slate-300 shrink-0">
+                            '0'
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Answers to the 3 Theoretical Questions of TP 4 Exercise 2 -->
+            <div class="glass-panel-violet rounded-2xl p-6 space-y-4">
+                <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                    <i class="ph-fill ph-question text-violet-400 text-xl"></i>
+                    Réponses détaillées aux 3 questions du TP 4 (Exercice 2)
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                    <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <div class="font-bold text-sky-400 font-mono">1. Peut-on écrire ce circuit sans process ?</div>
+                        <p class="text-slate-300 leading-relaxed">
+                            <strong>Non (en VHDL synthétisable standard).</strong> La détection d'un front montant d'horloge (<code class="font-mono text-sky-300">rising_edge(CLK)</code>) et la mémorisation d'état entre deux fronts exigent une description séquentielle encapsulée dans un bloc <code class="font-mono text-violet-300">process</code>.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <div class="font-bold text-violet-300 font-mono">2. Quelle est la liste de sensibilité du process ?</div>
+                        <p class="text-slate-300 leading-relaxed">
+                            La liste de sensibilité doit contenir <strong><code class="font-mono text-amber-300">process(CLK, RESET, SET)</code></strong>. En effet, <code class="font-mono">CLK</code> déclenche l'échantillonnage synchrone, tandis que <code class="font-mono">RESET</code> et <code class="font-mono">SET</code> doivent réveiller le processus immédiatement dès qu'ils changent d'état. (La donnée <code class="font-mono">D</code> n'y figure pas).
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <div class="font-bold text-emerald-400 font-mono">3. Le RESET est-il synchrone ou asynchrone ?</div>
+                        <p class="text-slate-300 leading-relaxed">
+                            Le <code class="font-mono text-rose-300">RESET</code> (tout comme le <code class="font-mono text-emerald-300">SET</code>) est <strong>asynchrone</strong> : il est testé en premier (<code class="font-mono">if RESET = '1' then S &lt;= '0';</code>) <em>avant</em> <code class="font-mono">elsif rising_edge(CLK)</code> et agit instantanément sans attendre un front d'horloge.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 VHDL Codes for TP 4 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Ex 1: Simple D FF -->
+                <div class="glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                        <span class="font-mono text-xs font-bold text-sky-400">Ex 1 : Bascule D Simple</span>
+                        <button onclick="copyCodeBlock('code-tp4-ex1')" class="text-xs font-mono text-slate-300 hover:text-sky-400"><i class="ph-bold ph-copy"></i></button>
+                    </div>
+                    <pre id="code-tp4-ex1" class="p-4 bg-[#060a16] font-mono text-[11px] leading-relaxed overflow-x-auto text-slate-200 flex-1"><span class="vhdl-kw">library</span> IEEE;
+<span class="vhdl-kw">use</span> IEEE.STD_LOGIC_1164.<span class="vhdl-kw">ALL</span>;
+
+<span class="vhdl-kw">entity</span> <span class="vhdl-ent">bascule_D</span> <span class="vhdl-kw">is</span>
+    <span class="vhdl-kw">Port</span> (
+        D, CLK : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC</span>;
+        S      : <span class="vhdl-kw">out</span> <span class="vhdl-type">STD_LOGIC</span>
+    );
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">bascule_D</span>;
+
+<span class="vhdl-kw">architecture</span> <span class="vhdl-ent">Behavioral</span> <span class="vhdl-kw">of</span> <span class="vhdl-ent">bascule_D</span> <span class="vhdl-kw">is</span>
+<span class="vhdl-kw">begin</span>
+    <span class="vhdl-kw">process</span>(CLK)
+    <span class="vhdl-kw">begin</span>
+        <span class="vhdl-kw">if</span> rising_edge(CLK) <span class="vhdl-kw">then</span>
+            S <span class="vhdl-op">&lt;=</span> D;
+        <span class="vhdl-kw">end if</span>;
+    <span class="vhdl-kw">end process</span>;
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">Behavioral</span>;</pre>
+                </div>
+
+                <!-- Ex 2: D FF with SET & RESET -->
+                <div class="glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                        <span class="font-mono text-xs font-bold text-violet-300">Ex 2 : Bascule D + SET/RESET</span>
+                        <button onclick="copyCodeBlock('code-tp4-ex2')" class="text-xs font-mono text-slate-300 hover:text-violet-300"><i class="ph-bold ph-copy"></i></button>
+                    </div>
+                    <pre id="code-tp4-ex2" class="p-4 bg-[#060a16] font-mono text-[11px] leading-relaxed overflow-x-auto text-slate-200 flex-1"><span class="vhdl-kw">library</span> IEEE;
+<span class="vhdl-kw">use</span> IEEE.STD_LOGIC_1164.<span class="vhdl-kw">ALL</span>;
+
+<span class="vhdl-kw">entity</span> <span class="vhdl-ent">bascule_D_SR</span> <span class="vhdl-kw">is</span>
+    <span class="vhdl-kw">Port</span> (
+        D, CLK, RESET, SET : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC</span>;
+        S                  : <span class="vhdl-kw">out</span> <span class="vhdl-type">STD_LOGIC</span>
+    );
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">bascule_D_SR</span>;
+
+<span class="vhdl-kw">architecture</span> <span class="vhdl-ent">Behavioral</span> <span class="vhdl-kw">of</span> <span class="vhdl-ent">bascule_D_SR</span> <span class="vhdl-kw">is</span>
+<span class="vhdl-kw">begin</span>
+    <span class="vhdl-kw">process</span>(CLK, RESET, SET)
+    <span class="vhdl-kw">begin</span>
+        <span class="vhdl-kw">if</span> RESET = <span class="vhdl-str">'1'</span> <span class="vhdl-kw">then</span>
+            S <span class="vhdl-op">&lt;=</span> <span class="vhdl-str">'0'</span>;
+        <span class="vhdl-kw">elsif</span> SET = <span class="vhdl-str">'1'</span> <span class="vhdl-kw">then</span>
+            S <span class="vhdl-op">&lt;=</span> <span class="vhdl-str">'1'</span>;
+        <span class="vhdl-kw">elsif</span> rising_edge(CLK) <span class="vhdl-kw">then</span>
+            S <span class="vhdl-op">&lt;=</span> D;
+        <span class="vhdl-kw">end if</span>;
+    <span class="vhdl-kw">end process</span>;
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">Behavioral</span>;</pre>
+                </div>
+
+                <!-- Ex 3: 8-bit Parallel Register -->
+                <div class="glass-panel rounded-2xl overflow-hidden flex flex-col">
+                    <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                        <span class="font-mono text-xs font-bold text-emerald-400">Ex 3 : Registre Parallèle 8 Bits</span>
+                        <button onclick="copyCodeBlock('code-tp4-ex3')" class="text-xs font-mono text-slate-300 hover:text-emerald-400"><i class="ph-bold ph-copy"></i></button>
+                    </div>
+                    <pre id="code-tp4-ex3" class="p-4 bg-[#060a16] font-mono text-[11px] leading-relaxed overflow-x-auto text-slate-200 flex-1"><span class="vhdl-kw">library</span> IEEE;
+<span class="vhdl-kw">use</span> IEEE.STD_LOGIC_1164.<span class="vhdl-kw">ALL</span>;
+
+<span class="vhdl-kw">entity</span> <span class="vhdl-ent">registre_8bits</span> <span class="vhdl-kw">is</span>
+    <span class="vhdl-kw">Port</span> (
+        D : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC_VECTOR</span>(7 <span class="vhdl-kw">downto</span> 0);
+        H : <span class="vhdl-kw">in</span>  <span class="vhdl-type">STD_LOGIC</span>;
+        Q : <span class="vhdl-kw">out</span> <span class="vhdl-type">STD_LOGIC_VECTOR</span>(7 <span class="vhdl-kw">downto</span> 0)
+    );
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">registre_8bits</span>;
+
+<span class="vhdl-kw">architecture</span> <span class="vhdl-ent">Behavioral</span> <span class="vhdl-kw">of</span> <span class="vhdl-ent">registre_8bits</span> <span class="vhdl-kw">is</span>
+<span class="vhdl-kw">begin</span>
+    <span class="vhdl-kw">process</span>(H)
+    <span class="vhdl-kw">begin</span>
+        <span class="vhdl-kw">if</span> rising_edge(H) <span class="vhdl-kw">then</span>
+            Q <span class="vhdl-op">&lt;=</span> D; <span class="vhdl-com">-- Recopie D au front d'horloge</span>
+        <span class="vhdl-kw">end if</span>;     <span class="vhdl-com">-- Mémorisé entre 2 fronts</span>
+    <span class="vhdl-kw">end process</span>;
+<span class="vhdl-kw">end</span> <span class="vhdl-ent">Behavioral</span>;</pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================================
+             ONGLET 5 : COURS, ARCHITECTURES FPGA & PRÉPARATION EXAMEN
+        ========================================================================== -->
+        <section id="tab-panel-5" class="tab-panel hidden space-y-8">
+            <div class="glass-panel rounded-2xl p-6 sm:p-8 shadow-glow-cyan">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-3">
+                    <i class="ph-fill ph-graduation-cap"></i> Synthèse Complète Cours &amp; Examen Mi-Parcours
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                    Architectures <span class="text-sky-400">PLD / FPGA</span>, Règles d'Or VHDL &amp; <span class="text-violet-400">Quiz Examen</span>
+                </h2>
+                <p class="text-sm text-slate-300 mt-2 max-w-4xl">
+                    Tout ce qu'il faut retenir pour l'épreuve écrite : distinction <strong>Signal / Variable / Constante</strong>, familles de circuits programmables (PROM, PLA, PAL, CPLD, FPGA), et les <strong>6 erreurs classiques</strong> à repérer et justifier en VHDL.
+                </p>
+            </div>
+
+            <!-- Cards: Objects + PLD/FPGA Classification -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Objets VHDL -->
+                <div class="glass-panel rounded-2xl p-6 space-y-4">
+                    <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                        <i class="ph-duotone ph-brackets-curly text-sky-400 text-xl"></i>
+                        1. Objets VHDL &amp; Instructions Concurrentes vs Séquentielles
+                    </h3>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="font-mono font-bold text-sky-400">SIGNAL (&lt;=) :</span> Représente un fil physique ou une mémoire (bascule/verrou). Déclaré dans <code class="font-mono">PORT</code> ou avant <code class="font-mono">begin</code> de l'architecture. Mise à jour planifiée à la fin du processus.
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="font-mono font-bold text-violet-300">VARIABLE (:=) :</span> Locale à un <code class="font-mono">process</code> ou sous-programme. Mise à jour immédiate. Ne représente pas directement une connexion matérielle.
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+                            <span class="font-mono font-bold text-amber-300">CONSTANT (:=) :</span> Valeur fixe attribuée lors de la déclaration (<code class="font-mono">constant N : integer := 8;</code>), jamais modifiée.
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-sky-950/30 border border-sky-500/30 text-xs">
+                            <strong class="text-sky-300">Concurrent vs Séquentiel :</strong> <code class="font-mono">when ... else</code> (priorité ordonnée) et <code class="font-mono">with ... select</code> (choix exclusifs) sont concurrents (hors <code class="font-mono">process</code>). <code class="font-mono">if ... then</code> et <code class="font-mono">case ... when</code> sont séquentiels (obligatoirement dans un <code class="font-mono">process</code>).
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Architectures PLD / ASIC / FPGA -->
+                <div class="glass-panel-violet rounded-2xl p-6 space-y-4">
+                    <h3 class="font-bold text-lg text-white flex items-center gap-2">
+                        <i class="ph-duotone ph-cpu text-violet-400 text-xl"></i>
+                        2. Classification des Circuits Numériques &amp; FPGA
+                    </h3>
+                    <div class="overflow-x-auto rounded-xl border border-slate-800">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-900 font-mono text-slate-400 border-b border-slate-800">
+                                <tr>
+                                    <th class="py-2.5 px-3">Circuit</th>
+                                    <th class="py-2.5 px-3">Architecture &amp; Programmabilité</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800 bg-slate-950/60">
+                                <tr><td class="py-2 px-3 font-mono font-bold text-amber-300">PROM</td><td class="py-2 px-3 text-slate-300">Matrice <strong>ET fixe</strong> (décodeur) + matrice <strong>OU programmable</strong>.</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-sky-300">PLA</td><td class="py-2 px-3 text-slate-300">Matrice <strong>ET programmable</strong> + matrice <strong>OU programmable</strong> (très flexible).</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-violet-300">PAL</td><td class="py-2 px-3 text-slate-300">Matrice <strong>ET programmable</strong> + matrice <strong>OU fixe</strong> (plus simple à programmer).</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-emerald-300">CPLD</td><td class="py-2 px-3 text-slate-300">Blocs logiques type PAL + <strong>matrice d'interconnexion globale</strong> + blocs E/S.</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-rose-300">FPGA</td><td class="py-2 px-3 text-slate-300"><strong>CLB / LAB</strong> (LUT + bascules), <strong>Switch Boxes</strong>, <strong>Connection Boxes</strong>, E/S programmables.</td></tr>
+                                <tr><td class="py-2 px-3 font-mono font-bold text-slate-200">SRAM vs Flash</td><td class="py-2 px-3 text-slate-300"><strong>SRAM :</strong> volatile, reprogrammable à l'infini. <strong>Flash :</strong> non volatile, démarrage instantané.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive 8-Question Exam Quiz -->
+            <div class="glass-panel rounded-2xl p-6 sm:p-8 space-y-6 border border-emerald-500/30">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <h3 class="font-bold text-xl text-white flex items-center gap-2">
+                            <i class="ph-fill ph-exam text-emerald-400"></i>
+                            Quiz d'Auto-Évaluation Examen FPGA &amp; VHDL (8 Questions)
+                        </h3>
+                        <p class="text-xs text-slate-400">Cliquez sur une réponse pour vérifier immédiatement votre raisonnement avant l'examen.</p>
+                    </div>
+                    <div class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs">
+                        Score : <span id="quiz-score" class="text-emerald-400 font-bold">0</span> / <span id="quiz-total">8</span>
+                    </div>
+                </div>
+
+                <div id="quiz-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="pt-6 pb-10 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-slate-400">
+            <div>USTHB • Département d'Automatique — Préparation Complète FPGA &amp; VHDL (TP 1 à TP 4 &amp; Examen)</div>
+            <div>Réalisé par <strong class="text-white">Dahane Ahmed Lamine</strong></div>
+        </footer>
+    </main>
+
+    <!-- Copy Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 px-4 py-3 rounded-xl bg-slate-900 border border-sky-400/50 text-sky-300 shadow-glow-cyan font-mono text-xs flex items-center gap-2">
+        <i class="ph-fill ph-check-circle text-emerald-400 text-base"></i>
+        <span>Code copié dans le presse-papiers !</span>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. NAVIGATION PAR ONGLETS & PROGRESSION
+        ========================================================================= */
+        const visitedTabs = new Set([1]);
+
+        function switchMainTab(tabNum) {
+            visitedTabs.add(tabNum);
+
+            for (let i = 1; i <= 5; i++) {
+                const panel = document.getElementById(`tab-panel-${i}`);
+                const btn = document.getElementById(`tab-btn-${i}`);
+                if (i === tabNum) {
+                    panel.classList.remove('hidden');
+                    btn.className = "tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-gradient-to-r from-sky-500/20 to-violet-500/20 text-white border border-sky-400/50 shadow-glow-cyan";
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = "tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-2 bg-slate-900/80 text-slate-400 border border-slate-800 hover:text-white hover:border-slate-700";
+                }
+            }
+
+            const count = visitedTabs.size;
+            document.getElementById('progress-count').textContent = count;
+            document.getElementById('progress-bar').style.width = `${(count / 5) * 100}%`;
+        }
+
+        /* =========================================================================
+           2. TP 1 : SIMULATEUR NEXYS 2 (PORTE AND) & FILTRE PINOUT
+        ========================================================================= */
+        let tp1Inputs = { a: 0, b: 0 };
+
+        function toggleTp1Switch(key) {
+            tp1Inputs[key] = tp1Inputs[key] === 0 ? 1 : 0;
+            const y = tp1Inputs.a & tp1Inputs.b;
+
+            const sw0Val = document.getElementById('tp1-sw0-val');
+            const sw1Val = document.getElementById('tp1-sw1-val');
+            sw0Val.textContent = tp1Inputs.a ? "'1' (HAUT)" : "'0' (BAS)";
+            sw0Val.className = tp1Inputs.a
+                ? "px-3 py-1.5 rounded-lg font-mono text-sm font-bold bg-sky-500 text-slate-950"
+                : "px-3 py-1.5 rounded-lg font-mono text-sm font-bold bg-slate-800 text-slate-300 border border-slate-600";
+
+            sw1Val.textContent = tp1Inputs.b ? "'1' (HAUT)" : "'0' (BAS)";
+            sw1Val.className = tp1Inputs.b
+                ? "px-3 py-1.5 rounded-lg font-mono text-sm font-bold bg-sky-500 text-slate-950"
+                : "px-3 py-1.5 rounded-lg font-mono text-sm font-bold bg-slate-800 text-slate-300 border border-slate-600";
+
+            const ld0 = document.getElementById('tp1-ld0');
+            const status = document.getElementById('tp1-status');
+            if (y === 1) {
+                ld0.className = "w-5 h-5 mx-auto rounded-full bg-emerald-400 border-2 border-emerald-200 shadow-[0_0_15px_#34d399] transition-all duration-200";
+                status.innerHTML = `Équation évaluée : y = '1' AND '1' = <span class="text-emerald-400 font-bold">'1' (LD0 ALLUMÉE)</span>`;
+            } else {
+                ld0.className = "w-5 h-5 mx-auto rounded-full bg-slate-800 border-2 border-emerald-500/40 transition-all duration-200";
+                status.innerHTML = `Équation évaluée : y = '${tp1Inputs.a}' AND '${tp1Inputs.b}' = <span class="text-slate-400 font-bold">'0' (LD0 éteinte)</span>`;
+            }
+        }
+
+        function filterPinoutTable() {
+            const q = document.getElementById('pinout-search').value.toLowerCase();
+            const rows = document.querySelectorAll('#pinout-table tbody tr');
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+
+        /* =========================================================================
+           3. TP 2 : ADDITIONNEUR COMPLET, MUX 2:1, DEMUX 1:4
+        ========================================================================= */
+        function selectTp2Sim(mode) {
+            ['add', 'mux', 'demux'].forEach(m => {
+                document.getElementById(`tp2-sim-${m}`).classList.toggle('hidden', m !== mode);
+                const btn = document.getElementById(`tp2-sim-btn-${m}`);
+                btn.className = m === mode
+                    ? "px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-sky-500 text-slate-950 transition"
+                    : "px-3.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+            });
+        }
+
+        let tp2AddState = { a: 0, b: 0, cin: 0 };
+        function toggleTp2Add(k) {
+            tp2AddState[k] = tp2AddState[k] === 0 ? 1 : 0;
+            renderTp2Add();
+        }
+        function setTp2Add(a, b, cin) {
+            tp2AddState = { a, b, cin };
+            renderTp2Add();
+        }
+        function renderTp2Add() {
+            const { a, b, cin } = tp2AddState;
+            const s = a ^ b ^ cin;
+            const cout = (a & b) | (cin & (a ^ b));
+            const total = a + b + cin;
+
+            document.getElementById('tp2-add-a').textContent = `'${a}'`;
+            document.getElementById('tp2-add-b').textContent = `'${b}'`;
+            document.getElementById('tp2-add-cin').textContent = `'${cin}'`;
+            document.getElementById('tp2-add-s').textContent = `'${s}'`;
+            document.getElementById('tp2-add-cout').textContent = `'${cout}'`;
+            document.getElementById('tp2-add-sum-dec').textContent = `${a} + ${b} + ${cin} = ${total} (binaire "${cout}${s}")`;
+
+            const tbody = document.getElementById('tp2-add-tbody');
+            let html = '';
+            for (let i = 0; i < 8; i++) {
+                const ra = (i >> 2) & 1, rb = (i >> 1) & 1, rc = i & 1;
+                const rs = ra ^ rb ^ rc;
+                const rcout = (ra & rb) | (rc & (ra ^ rb));
+                const active = (ra === a && rb === b && rc === cin);
+                html += `<tr onclick="setTp2Add(${ra},${rb},${rc})" class="cursor-pointer ${active ? 'bg-sky-500/20 text-white font-bold' : 'hover:bg-slate-900 text-slate-400'}">
+                    <td class="py-1.5">'${ra}'</td><td class="py-1.5">'${rb}'</td><td class="py-1.5">'${rc}'</td>
+                    <td class="py-1.5 text-emerald-400">'${rs}'</td><td class="py-1.5 text-amber-400">'${rcout}'</td>
+                </tr>`;
+            }
+            tbody.innerHTML = html;
+        }
+
+        let tp2MuxState = { e0: 0, e1: 1, c: 0 };
+        function toggleTp2Mux(k) {
+            tp2MuxState[k] = tp2MuxState[k] === 0 ? 1 : 0;
+            const { e0, e1, c } = tp2MuxState;
+            const s = c === 0 ? e0 : e1;
+            document.getElementById('tp2-mux-e0').textContent = `'${e0}'`;
+            document.getElementById('tp2-mux-e1').textContent = `'${e1}'`;
+            document.getElementById('tp2-mux-c').textContent = `'${c}'`;
+            document.getElementById('tp2-mux-s').textContent = `'${s}'`;
+            document.getElementById('tp2-mux-explain').textContent = c === 0 ? "C = '0' ⇒ S recopie E0" : "C = '1' ⇒ S recopie E1";
+        }
+
+        let tp2DemuxState = { e: 1, s1: 0, s0: 0 };
+        function toggleTp2Demux(k) {
+            tp2DemuxState[k] = tp2DemuxState[k] === 0 ? 1 : 0;
+            const { e, s1, s0 } = tp2DemuxState;
+            const idx = (s1 << 1) | s0;
+            document.getElementById('tp2-demux-e').textContent = `'${e}'`;
+            document.getElementById('tp2-demux-s1').textContent = `'${s1}'`;
+            document.getElementById('tp2-demux-s0').textContent = `'${s0}'`;
+            for (let i = 0; i < 4; i++) {
+                const card = document.getElementById(`tp2-demux-card-${i}`);
+                const out = document.getElementById(`tp2-demux-out-${i}`);
+                if (i === idx) {
+                    card.className = "p-3 rounded-xl bg-sky-500/20 border border-sky-400";
+                    out.className = "text-xl font-bold text-white mt-1";
+                    out.textContent = `'${e}'`;
+                } else {
+                    card.className = "p-3 rounded-xl bg-slate-900 border border-slate-800";
+                    out.className = "text-xl font-bold text-slate-500 mt-1";
+                    out.textContent = "'0'";
+                }
+            }
+        }
+
+        /* =========================================================================
+           4. TP 3 : TRANSCODEUR 7-SEGMENTS & UAL 4-BITS
+        ========================================================================= */
+        let tp3Sw0 = 0;
+        // Common Anode patterns: [g, f, e, d, c, b, a] where '0' = ON
+        const segPatterns = [
+            "1000000", "1111001", "0100100", "0110000",
+            "0011001", "0010010", "0000010", "1111000",
+            "0000000", "0010000", "0001000", "0000011",
+            "1000110", "0100001", "0000110", "0001110"
+        ];
+        const hexChars = ["0","1","2","3","4","5","6","7","8","9","A","b","C","d","E","F"];
+
+        function toggleTp3Sw0() {
+            tp3Sw0 = tp3Sw0 === 0 ? 1 : 0;
+            document.getElementById('tp3-sw0-label').textContent = tp3Sw0 === 0 ? "'0' (Décimal)" : "'1' (Hexadécimal)";
+            document.getElementById('tp3-7seg-mode-badge').textContent = tp3Sw0 === 0 ? "SW0 = '0' (Mode Décimal 0–9)" : "SW0 = '1' (Mode Hexadécimal 0–F)";
+            updateTp37Seg();
+        }
+
+        function resetTp37Seg() {
+            document.getElementById('tp3-7seg-slider').value = 0;
+            updateTp37Seg();
+        }
+
+        function updateTp37Seg() {
+            const val = parseInt(document.getElementById('tp3-7seg-slider').value, 10);
+            const bin = val.toString(2).padStart(4, '0');
+            document.getElementById('tp3-7seg-bin').textContent = `"${bin}" (${val})`;
+
+            const blank = (tp3Sw0 === 0 && val > 9);
+            const pattern = blank ? "1111111" : segPatterns[val];
+            document.getElementById('tp3-7seg-bits').textContent = `"${pattern}"`;
+            document.getElementById('tp3-7seg-char').textContent = blank ? "Éteint (>9 en décimal)" : hexChars[val];
+
+            // pattern[0]=g, [1]=f, [2]=e, [3]=d, [4]=c, [5]=b, [6]=a
+            const segIds = ['seg-g', 'seg-f', 'seg-e', 'seg-d', 'seg-c', 'seg-b', 'seg-a'];
+            segIds.forEach((id, idx) => {
+                const el = document.getElementById(id);
+                el.setAttribute('class', pattern[idx] === '0' ? 'seg-on' : 'seg-off');
+            });
+        }
+
+        let currentAluOp = '000';
+        function setAluOp(op) {
+            currentAluOp = op;
+            document.querySelectorAll('.alu-op-btn').forEach(btn => {
+                const isSel = btn.getAttribute('data-op') === op;
+                btn.className = isSel
+                    ? "alu-op-btn p-2.5 rounded-xl bg-violet-600 text-white font-bold border border-violet-400"
+                    : "alu-op-btn p-2.5 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500";
+            });
+            updateAluSim();
+        }
+
+        function updateAluSim() {
+            const a = parseInt(document.getElementById('alu-a-slider').value, 10);
+            const b = parseInt(document.getElementById('alu-b-slider').value, 10);
+            document.getElementById('alu-a-disp').textContent = `"${a.toString(2).padStart(4,'0')}" (${a})`;
+            document.getElementById('alu-b-disp').textContent = `"${b.toString(2).padStart(4,'0')}" (${b})`;
+
+            let res = 0;
+            let desc = "";
+            switch (currentAluOp) {
+                case '000': res = (a + b) & 0xF; desc = "A + B (Addition)"; break;
+                case '001': res = (a - b) & 0xF; desc = "A - B (Soustraction)"; break;
+                case '010': res = (a + 1) & 0xF; desc = "A + 1 (Incrémentation)"; break;
+                case '011': res = (a - 1) & 0xF; desc = "A - 1 (Décrémentation)"; break;
+                case '100': res = (a & b) & 0xF; desc = "A AND B (ET logique)"; break;
+                case '101': res = (a | b) & 0xF; desc = "A OR B (OU logique)"; break;
+                case '110': res = (~a) & 0xF;    desc = "NOT A (Complément)"; break;
+                case '111': res = (a ^ b) & 0xF; desc = "A XOR B (OU Exclusif)"; break;
+            }
+            document.getElementById('alu-op-desc').textContent = `Opération : ${desc}`;
+            document.getElementById('alu-res-bin').textContent = `"${res.toString(2).padStart(4,'0')}"`;
+            document.getElementById('alu-res-dec').textContent = `Décimal (mod 16) : ${res}`;
+        }
+
+        /* =========================================================================
+           5. TP 4 : SIMULATEUR BASCULE D AVEC SET & RESET
+        ========================================================================= */
+        let tp4State = { reset: 0, set: 0, d: 1, s: 0 };
+
+        function toggleTp4Signal(sig) {
+            tp4State[sig] = tp4State[sig] === 0 ? 1 : 0;
+            document.getElementById(`tp4-val-${sig}`).textContent = `'${tp4State[sig]}'`;
+
+            let msg = "";
+            if (tp4State.reset === 1) {
+                tp4State.s = 0;
+                msg = "RESET = '1' (Prioritaire asynchrone) ⇒ S forcée immédiatement à '0'.";
+            } else if (tp4State.set === 1) {
+                tp4State.s = 1;
+                msg = "SET = '1' (Asynchrone) ⇒ S forcée immédiatement à '1'.";
+            } else {
+                msg = "RESET='0' et SET='0' ⇒ S conserve sa valeur jusqu'au prochain front montant CLK (↑).";
+            }
+            renderTp4Output(msg);
+        }
+
+        function pulseTp4Clock() {
+            let msg = "";
+            if (tp4State.reset === 1) {
+                tp4State.s = 0;
+                msg = "Front ↑ ignoré car RESET = '1' est actif et prioritaire ⇒ S reste à '0'.";
+            } else if (tp4State.set === 1) {
+                tp4State.s = 1;
+                msg = "Front ↑ ignoré car SET = '1' est actif ⇒ S reste à '1'.";
+            } else {
+                tp4State.s = tp4State.d;
+                msg = `Front montant CLK (↑) détecté ⇒ S échantillonne D ('${tp4State.d}').`;
+            }
+            renderTp4Output(msg);
+        }
+
+        function renderTp4Output(msg) {
+            const box = document.getElementById('tp4-s-box');
+            box.textContent = `'${tp4State.s}'`;
+            box.className = tp4State.s === 1
+                ? "w-16 h-16 rounded-2xl bg-emerald-950/60 border-2 border-emerald-400 flex items-center justify-center font-mono text-3xl font-extrabold text-emerald-300 shrink-0 shadow-[0_0_18px_rgba(16,185,129,0.4)]"
+                : "w-16 h-16 rounded-2xl bg-slate-900 border-2 border-slate-700 flex items-center justify-center font-mono text-3xl font-extrabold text-slate-300 shrink-0";
+            document.getElementById('tp4-status-msg').textContent = msg;
+        }
+
+        /* =========================================================================
+           6. QUIZ INTERACTIF EXAMEN (8 QUESTIONS)
+        ========================================================================= */
+        const quizData = [
+            {
+                q: "1. Dans un process combinatoire, que se passe-t-il en simulation si un signal lu est absent de la liste de sensibilité ?",
+                opts: ["Erreur de syntaxe immédiate", "Le process ne se déclenche pas quand ce signal change (risque de verrou)", "Le compilateur l'ajoute automatiquement"],
+                ans: 1,
+                exp: "En simulation, le process n'est réévalué que si un signal de la liste de sensibilité change d'état."
+            },
+            {
+                q: "2. Quel opérateur utilise-t-on pour affecter une valeur à un port de sortie (signal) vs une variable ?",
+                opts: ["<= pour signal, := pour variable", ":= pour signal, <= pour variable", "= pour les deux"],
+                ans: 0,
+                exp: "<= est réservé aux signaux (dont les ports de l'entité) et := aux variables et constantes."
+            },
+            {
+                q: "3. Quelle est l'architecture interne d'un dispositif PAL ?",
+                opts: ["ET fixe et OU programmable", "ET programmable et OU fixe", "ET programmable et OU programmable"],
+                ans: 1,
+                exp: "Le PAL possède un réseau ET programmable et un réseau OU fixe (contrairement à la PROM : ET fixe / OU prog)."
+            },
+            {
+                q: "4. Sur la carte Digilent Nexys 2 (Spartan-3E), quelle broche correspond à SW0 et à LD0 ?",
+                opts: ["SW0 = J14, LD0 = G18", "SW0 = G18, LD0 = J14", "SW0 = B18, LD0 = F17"],
+                ans: 1,
+                exp: "Sur la Nexys 2, SW0 est câblé sur G18 et LD0 sur J14 (B18 est BTN0 et F17 est AN0)."
+            },
+            {
+                q: "5. Sur un afficheur 7 segments à Anode Commune, quelle valeur allume un segment ?",
+                opts: ["'1' logique", "'0' logique", "'Z' haute impédance"],
+                ans: 1,
+                exp: "En Anode Commune, les anodes sont reliées au +3.3V : il faut appliquer '0' sur la cathode pour faire passer le courant."
+            },
+            {
+                q: "6. Quelle est la liste de sensibilité correcte pour une bascule D avec RESET asynchrone ?",
+                opts: ["process(CLK)", "process(CLK, D)", "process(CLK, RESET)"],
+                ans: 2,
+                exp: "Un RESET asynchrone doit agir immédiatement sans attendre l'horloge ; il doit donc figurer dans process(CLK, RESET)."
+            },
+            {
+                q: "7. Quelle est la différence principale entre un FPGA basé sur SRAM et un FPGA Flash ?",
+                opts: ["SRAM est non volatile, Flash est volatile", "SRAM est volatile (rechargée à la mise sous tension), Flash est non volatile", "Aucune différence"],
+                ans: 1,
+                exp: "Les cellules SRAM perdent leur configuration hors tension (besoin d'une mémoire externe / bitstream au démarrage)."
+            },
+            {
+                q: "8. Quelle est la différence entre les instructions concurrentes when-else et with-select ?",
+                opts: ["when-else gère une priorité ordonnée, with-select évalue des choix mutuellement exclusifs", "with-select s'écrit uniquement dans un process", "Aucune différence"],
+                ans: 0,
+                exp: "when-else teste les conditions dans l'ordre (priorité), tandis que with-select est sélectif sur une expression unique."
+            }
+        ];
+
+        let quizScore = 0;
+        const answeredQuestions = new Set();
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = quizData.map((item, qIdx) => `
+                <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
+                    <div class="font-semibold text-xs sm:text-sm text-white">${item.q}</div>
+                    <div class="space-y-1.5">
+                        ${item.opts.map((opt, oIdx) => `
+                            <button onclick="answerQuiz(${qIdx}, ${oIdx})" id="q-${qIdx}-opt-${oIdx}" class="w-full text-left px-3 py-2 rounded-lg text-xs font-mono bg-slate-950 border border-slate-800 hover:border-sky-400 text-slate-300 transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-${qIdx}-exp" class="hidden text-xs p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300"></div>
+                </div>
+            `).join('');
+        }
+
+        function answerQuiz(qIdx, oIdx) {
+            const item = quizData[qIdx];
+            const expEl = document.getElementById(`q-${qIdx}-exp`);
+            expEl.classList.remove('hidden');
+
+            if (!answeredQuestions.has(qIdx)) {
+                answeredQuestions.add(qIdx);
+                if (oIdx === item.ans) {
+                    quizScore++;
+                    document.getElementById('quiz-score').textContent = quizScore;
+                }
+            }
+
+            item.opts.forEach((_, idx) => {
+                const btn = document.getElementById(`q-${qIdx}-opt-${idx}`);
+                if (idx === item.ans) {
+                    btn.className = "w-full text-left px-3 py-2 rounded-lg text-xs font-mono bg-emerald-950/60 border border-emerald-400 text-emerald-300 font-bold";
+                } else if (idx === oIdx) {
+                    btn.className = "w-full text-left px-3 py-2 rounded-lg text-xs font-mono bg-rose-950/60 border border-rose-400 text-rose-300";
+                }
+            });
+
+            expEl.innerHTML = `<strong class="${oIdx === item.ans ? 'text-emerald-400' : 'text-amber-300'}">${oIdx === item.ans ? 'Correct !' : 'À retenir :'}</strong> ${item.exp}`;
+        }
+
+        /* =========================================================================
+           7. UTILITAIRE COPIER DANS LE PRESSE-PAPIERS
+        ========================================================================= */
+        function copyCodeBlock(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const text = el.innerText || el.textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2400);
+        }
+
+        window.onload = function () {
+            renderTp2Add();
+            updateTp37Seg();
+            updateAluSim();
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
